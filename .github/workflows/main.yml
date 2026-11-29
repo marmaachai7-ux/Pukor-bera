@@ -1,0 +1,43 @@
+
+name: ZIP to MP4 Video
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'pukur-bera-story.zip'
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract ZIP automatically
+        run: |
+          unzip -q pukur-bera-story.zip -d work
+
+      - name: Install dependencies
+        working-directory: work/story
+        run: npm install
+
+      - name: Prepare Remotion browser
+        working-directory: work/story
+        run: npx remotion browser ensure
+
+      - name: Render MP4 video
+        working-directory: work/story
+        run: npm run build
+
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: finished-story-video
+          path: work/story/out/story.mp4
