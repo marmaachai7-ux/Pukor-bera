@@ -21,8 +21,19 @@ jobs:
           node-version: 20
 
       - name: Extract ZIP automatically
+        run: unzip -q pukur-bera-story.zip -d work
+
+      - name: Fix CAPS import
         run: |
-          unzip -q pukur-bera-story.zip -d work
+          python3 - <<'PY'
+          p = "work/story/src/ui.tsx"
+          s = open(p, encoding="utf-8").read()
+          old = "import {BUB, CAPS, CARDS, PILLS, KEYS} from './data';"
+          new = "import {BUB, CARDS, PILLS, KEYS} from './data';\nimport {CAPS} from './cues';"
+          if old not in s:
+              raise SystemExit("Expected import line not found")
+          open(p, "w", encoding="utf-8").write(s.replace(old, new))
+          PY
 
       - name: Install dependencies
         working-directory: work/story
